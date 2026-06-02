@@ -1,0 +1,9 @@
+RewriteEngine On
+
+# API 路由：确保 /api/state 被 PHP 处理，不触发 SPA fallback
+RewriteRule ^api/state/?$ api/state/index.php [L]
+
+# SPA fallback：非文件非目录的请求回退到 index.html
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.html [L]
