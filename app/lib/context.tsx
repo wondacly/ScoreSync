@@ -12,8 +12,11 @@ const initialState: AppState = {
   players: [],
   judges: [],
   scores: [],
+  groups: [],
   currentPlayerId: null,
   status: 'waiting',
+  showingGroupId: null,
+  hideJudgeNames: false,
 };
 
 function ensureState(s: AppState): AppState {
@@ -24,8 +27,11 @@ function ensureState(s: AppState): AppState {
     players: Array.isArray(s?.players) ? s.players : [],
     judges: Array.isArray(s?.judges) ? s.judges : [],
     scores: Array.isArray(s?.scores) ? s.scores : [],
+    groups: Array.isArray(s?.groups) ? s.groups : [],
     currentPlayerId: s?.currentPlayerId ?? null,
     status: s?.status ?? 'waiting',
+    showingGroupId: s?.showingGroupId ?? null,
+    hideJudgeNames: s?.hideJudgeNames ?? false,
   };
 }
 
@@ -47,6 +53,26 @@ function reducer(state: AppState, action: Action): AppState {
       return { ...state, players: state.players.map(p => p.id === action.payload.id ? action.payload : p) };
     case 'DELETE_PLAYER':
       return { ...state, players: state.players.filter(p => p.id !== action.id) };
+    case 'ADD_GROUP':
+      return { ...state, groups: [...state.groups, action.payload] };
+    case 'UPDATE_GROUP':
+      return { ...state, groups: state.groups.map(g => g.id === action.payload.id ? action.payload : g) };
+    case 'DELETE_GROUP':
+      return {
+        ...state,
+        groups: state.groups.filter(g => g.id !== action.id),
+        players: state.players.map(p => p.groupId === action.id ? { ...p, groupId: undefined } : p),
+        showingGroupId: state.showingGroupId === action.id ? null : state.showingGroupId,
+      };
+    case 'REORDER_GROUPS':
+      return { ...state, groups: action.payload };
+    case 'SET_PLAYER_GROUP':
+      return {
+        ...state,
+        players: state.players.map(p => p.id === action.playerId ? { ...p, groupId: action.groupId } : p),
+      };
+    case 'SET_SHOWING_GROUP':
+      return { ...state, showingGroupId: action.groupId };
     case 'ADD_JUDGE':
       return { ...state, judges: [...state.judges, action.payload] };
     case 'UPDATE_JUDGE':
@@ -62,6 +88,8 @@ function reducer(state: AppState, action: Action): AppState {
         ...state,
         scores: [...state.scores.filter(s => !(s.judgeId === action.payload.judgeId && s.playerId === action.payload.playerId)), action.payload],
       };
+    case 'TOGGLE_HIDE_JUDGE_NAMES':
+      return { ...state, hideJudgeNames: !state.hideJudgeNames };
     case 'RESET_ALL':
       return ensureState(initialState);
     case 'LOAD_DEMO':
@@ -210,6 +238,26 @@ export function useAllRankings() {
       count: scores.length,
     };
   }).sort((a, b) => b.average - a.average);
+}
+
+export function useGroupRankings(groupId: string | null) {
+  const { state } = useScoring();
+  if (!groupId) return [];
+  const groupPlayerIds = new Set(state.players.filter(p => p.groupId === groupId).map(p => p.id));
+  return state.players
+    .filter(p => groupPlayerIds.has(p.id))
+    .map(player => {
+      const scores = state.scores.filter(s => s.playerId === player.id);
+      const avg = scores.length > 0 ? scores.reduce((sum, s) => sum + s.total, 0) / scores.length : 0;
+      return {
+        playerId: player.id,
+        name: player.name,
+        description: player.description,
+        average: Math.round(avg * 10) / 10,
+        count: scores.length,
+      };
+    })
+    .sort((a, b) => b.average - a.average);
 }
 
 export function calculateTotal(dimensionScores: Record<string, number>, dimensions: AppState['dimensions']): number {

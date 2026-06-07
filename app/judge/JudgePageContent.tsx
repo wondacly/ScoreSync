@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 
 import { useScoring, useCurrentPlayer, calculateTotal } from '../lib/context';
+import { i18n } from '../lib/i18n';
 import { ArrowLeft, Send, User, LogOut } from 'lucide-react';
 
 export default function JudgePageContent() {
@@ -43,7 +44,7 @@ export default function JudgePageContent() {
       localStorage.setItem('judge-session', judge.id);
       setError('');
     } else {
-      setError('评委码无效，请检查后重试');
+      setError(i18n.judge.login.error);
     }
   }, [judgeCode, state.judges]);
 
@@ -57,7 +58,7 @@ export default function JudgePageContent() {
     if (!judgeId || !currentPlayer) return;
     const dims = state.dimensions;
     if (dims.some(d => !(dimensionScores[d.id] >= 0))) {
-      setError('请为所有维度评分');
+      setError(i18n.judge.scoringForm.error);
       return;
     }
     const total = calculateTotal(dimensionScores, dims);
@@ -96,17 +97,17 @@ export default function JudgePageContent() {
         <div className="w-full max-w-sm bg-white rounded-xl shadow p-6">
           <a href="/" className="inline-flex items-center gap-1 text-gray-500 hover:text-gray-800 mb-6 transition-colors text-sm">
             <ArrowLeft className="w-4 h-4" />
-            返回首页
+            {i18n.judge.backHome}
           </a>
-          <h1 className="text-2xl font-bold text-gray-900 mb-1">评委登录</h1>
-          <p className="text-gray-400 text-sm mb-6">请输入您的评委码</p>
+          <h1 className="text-2xl font-bold text-gray-900 mb-1">{i18n.judge.login.title}</h1>
+          <p className="text-gray-400 text-sm mb-6">{i18n.judge.login.hint}</p>
           <div className="space-y-3">
             <input
               type="text"
               value={judgeCode}
               onChange={e => setJudgeCode(e.target.value.toUpperCase())}
               onKeyDown={e => e.key === 'Enter' && handleLogin()}
-              placeholder="例如：J001"
+              placeholder={i18n.judge.login.placeholder}
               className="w-full px-4 py-3 rounded-lg border border-gray-200 text-center text-lg tracking-widest text-black placeholder:text-gray-300 focus:outline-none focus:border-blue-500 transition-colors"
             />
             {error && <div className="text-red-500 text-sm text-center">{error}</div>}
@@ -115,7 +116,7 @@ export default function JudgePageContent() {
               disabled={!judgeCode.trim()}
               className="w-full py-3 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
-              进入评分
+              {i18n.judge.login.button}
             </button>
           </div>
         </div>
@@ -127,10 +128,10 @@ export default function JudgePageContent() {
     return (
       <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4">
         <div className="text-center">
-          <p className="text-xl text-gray-600 mb-2">等待评分开始</p>
+          <p className="text-xl text-gray-600 mb-2">{i18n.judge.waiting.title}</p>
           <div className="inline-flex items-center gap-2 text-gray-400 text-sm">
             <User className="w-4 h-4" />
-            <span>评委：{judge?.name}</span>
+            <span>{i18n.judge.waiting.judgeLabel}：{state.hideJudgeNames ? '***' : judge?.name}</span>
           </div>
         </div>
         <button
@@ -138,7 +139,7 @@ export default function JudgePageContent() {
           className="mt-8 inline-flex items-center gap-1 text-gray-400 hover:text-red-500 text-sm transition-colors"
         >
           <LogOut className="w-4 h-4" />
-          退出登录
+          {i18n.judge.logout}
         </button>
       </div>
     );
@@ -148,10 +149,10 @@ export default function JudgePageContent() {
     return (
       <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4">
         <div className="text-center">
-          <p className="text-xl text-gray-600 mb-2">评分已结束</p>
+          <p className="text-xl text-gray-600 mb-2">{i18n.judge.finished.title}</p>
           <div className="inline-flex items-center gap-2 text-gray-400 text-sm">
             <User className="w-4 h-4" />
-            <span>评委：{judge?.name}</span>
+            <span>{i18n.judge.finished.judgeLabel}：{state.hideJudgeNames ? '***' : judge?.name}</span>
           </div>
         </div>
         <button
@@ -159,7 +160,7 @@ export default function JudgePageContent() {
           className="mt-8 inline-flex items-center gap-1 text-gray-400 hover:text-red-500 text-sm transition-colors"
         >
           <LogOut className="w-4 h-4" />
-          退出登录
+          {i18n.judge.logout}
         </button>
       </div>
     );
@@ -169,10 +170,10 @@ export default function JudgePageContent() {
     return (
       <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4">
         <div className="text-center">
-          <p className="text-xl text-gray-600 mb-2">等待选手</p>
+          <p className="text-xl text-gray-600 mb-2">{i18n.judge.waitingPlayer.title}</p>
           <div className="inline-flex items-center gap-2 text-gray-400 text-sm">
             <User className="w-4 h-4" />
-            <span>评委：{judge?.name}</span>
+            <span>{i18n.judge.waitingPlayer.judgeLabel}：{state.hideJudgeNames ? '***' : judge?.name}</span>
           </div>
         </div>
         <button
@@ -180,7 +181,7 @@ export default function JudgePageContent() {
           className="mt-8 inline-flex items-center gap-1 text-gray-400 hover:text-red-500 text-sm transition-colors"
         >
           <LogOut className="w-4 h-4" />
-          退出登录
+          {i18n.judge.logout}
         </button>
       </div>
     );
@@ -195,16 +196,16 @@ export default function JudgePageContent() {
     return (
       <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4">
         <div className="text-center">
-          <p className="text-xl text-green-600 font-medium mb-2">评分已提交</p>
-          <p className="text-gray-500 mb-1">您已完成对 <span className="text-gray-800 font-medium">{currentPlayer.name}</span> 的评分</p>
-          <p className="text-gray-400 text-sm">请等待管理员切换至下一位选手</p>
+          <p className="text-xl text-green-600 font-medium mb-2">{i18n.judge.submitted.title}</p>
+          <p className="text-gray-500 mb-1">{i18n.judge.submitted.message(currentPlayer.name)}</p>
+          <p className="text-gray-400 text-sm">{i18n.judge.submitted.waitNext}</p>
         </div>
         <button
           onClick={handleLogout}
           className="mt-8 inline-flex items-center gap-1 text-gray-400 hover:text-red-500 text-sm transition-colors"
         >
           <LogOut className="w-4 h-4" />
-          退出登录
+          {i18n.judge.logout}
         </button>
       </div>
     );
@@ -225,7 +226,7 @@ export default function JudgePageContent() {
             className="inline-flex items-center gap-1 text-gray-400 hover:text-red-500 text-xs transition-colors"
           >
             <LogOut className="w-3.5 h-3.5" />
-            退出
+            {i18n.judge.exit}
           </button>
         </div>
       </div>
@@ -237,7 +238,7 @@ export default function JudgePageContent() {
 
         <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-6">
           <p className="text-sm text-yellow-700 text-center">
-            ⚠️ 评分只能提交一次，请确认后提交
+            {i18n.judge.scoringForm.warning}
           </p>
         </div>
 
@@ -248,7 +249,7 @@ export default function JudgePageContent() {
               <div key={dim.id} className="bg-white rounded-xl border border-gray-200 p-4">
                 <div className="flex items-center justify-between mb-3">
                   <label className="font-medium text-gray-800">{dim.name}</label>
-                  <span className="text-xs text-gray-400">满分 {dim.maxScore}</span>
+                  <span className="text-xs text-gray-400">{i18n.judge.scoringForm.maxScore(dim.maxScore)}</span>
                 </div>
                 <input
                   type="number"
@@ -265,7 +266,7 @@ export default function JudgePageContent() {
 
           {allFilled && (
             <div className="text-center py-3 bg-blue-50 rounded-xl border border-blue-100">
-              <div className="text-sm text-blue-600 mb-1">总分</div>
+              <div className="text-sm text-blue-600 mb-1">{i18n.judge.scoringForm.total}</div>
               <div className="text-4xl font-bold text-blue-700">{currentTotal}</div>
             </div>
           )}
@@ -280,7 +281,7 @@ export default function JudgePageContent() {
             className="w-full py-3 rounded-lg bg-blue-600 text-white font-medium text-lg hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
           >
             <Send className="w-5 h-5" />
-            提交评分
+            {i18n.judge.scoringForm.submit}
           </button>
         </div>
       </div>
